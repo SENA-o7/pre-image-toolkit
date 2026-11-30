@@ -88,6 +88,14 @@ class OutputScore(Output):
     class Config:
         title = "Difference Score"
 
+class OutputEdgeDensity(Output):
+    name: Literal["outputEdgeDensity"] = "outputEdgeDensity"
+    value: float
+    type: Literal["number"] = "number"
+
+    class Config:
+        title = "Edge Density (%)"
+
 #EXECUTOR 1: BLUR ----------------------
 #1. katman: alanlar
 
@@ -319,6 +327,88 @@ class ConfigResizeMethod(Config):
     class Config:
         title = "Resize Method"
 
+#EXECUTOR 4: EDGE DETECTION ----------------------
+#1. katman: alanlar
+
+class ConfigCannyLowThreshold(Config):
+    name: Literal["CannyLowThreshold"] = "CannyLowThreshold"
+    value: int = Field(default=50, ge=0, le=255)
+    type: Literal["number"] = "number"
+    field: Literal["textInput"] = "textInput"
+    placeHolder: Literal["integers between [0, 255]"] = "integers between [0, 255]"
+
+    class Config:
+        title = "Low Threshold"
+
+
+class ConfigL2Gradient(Config):
+    name: Literal["L2Gradient"] = "L2Gradient"
+    value: bool = False
+    type: Literal["bool"] = "bool"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "L2 Gradient"
+
+
+class ConfigSobelKernel(Config):
+    name: Literal["SobelKernel"] = "SobelKernel"
+    value: int = Field(default=3, ge=1, le=7)
+    type: Literal["number"] = "number"
+    field: Literal["textInput"] = "textInput"
+    placeHolder: Literal["odd integers between [1, 7]"] = "odd integers between [1, 7]"
+
+    class Config:
+        title = "Kernel Size"
+
+
+class ConfigSobelDirection(Config):
+    name: Literal["SobelDirection"] = "SobelDirection"
+    value: Literal["X", "Y", "Both"] = "Both"
+    type: Literal["string"] = "string"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Direction"
+
+
+#2. katman: seçenekler
+
+class EdgeMethodCanny(Config):
+    configCannyLowThreshold: ConfigCannyLowThreshold
+    configL2Gradient: ConfigL2Gradient
+    name: Literal["Canny"] = "Canny"
+    value: Literal["Canny"] = "Canny"
+    type: Literal["string"] = "string"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Canny"
+
+
+class EdgeMethodSobel(Config):
+    configSobelKernel: ConfigSobelKernel
+    configSobelDirection: ConfigSobelDirection
+    name: Literal["Sobel"] = "Sobel"
+    value: Literal["Sobel"] = "Sobel"
+    type: Literal["string"] = "string"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Sobel"
+
+
+#3. katman: dropdown
+
+class ConfigEdgeMethod(Config):
+    name: Literal["EdgeMethod"] = "EdgeMethod"
+    value: Union[EdgeMethodCanny, EdgeMethodSobel]
+    type: Literal["object"] = "object"
+    field: Literal["dependentDropdownlist"] = "dependentDropdownlist"
+
+    class Config:
+        title = "Edge Method"
+
 #EXECUTOR PAKETLEME ----------------------
 #Executor 1: Blur
 
@@ -448,12 +538,55 @@ class ResizeExecutor(Config):
                 "value": 0
             }
         }
-        
+
+#Executor 4: EdgeDetection
+
+class EdgeDetectionInputs(Inputs):
+    inputImage: InputImage
+
+
+class EdgeDetectionConfigs(Configs):
+    configEdgeMethod: ConfigEdgeMethod
+
+
+class EdgeDetectionOutputs(Outputs):
+    outputImage: OutputImage
+    outputEdgeDensity: OutputEdgeDensity
+
+
+class EdgeDetectionRequest(Request):
+    inputs: Optional[EdgeDetectionInputs]
+    configs: EdgeDetectionConfigs
+
+    class Config:
+        json_schema_extra = {
+            "target": "configs"
+        }
+
+
+class EdgeDetectionResponse(Response):
+    outputs: EdgeDetectionOutputs
+
+
+class EdgeDetectionExecutor(Config):
+    name: Literal["EdgeDetection"] = "EdgeDetection"
+    value: Union[EdgeDetectionRequest, EdgeDetectionResponse]
+    type: Literal["object"] = "object"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Edge Detection"
+        json_schema_extra = {
+            "target": {
+                "value": 0
+            }
+        }
+
 #PAKET SEVİYESİ ----------------------
 
 class ConfigExecutor(Config):
     name: Literal["ConfigExecutor"] = "ConfigExecutor"
-    value: Union[BlurExecutor, ImageComparisonExecutor, ResizeExecutor]
+    value: Union[BlurExecutor, ImageComparisonExecutor, ResizeExecutor, EdgeDetectionExecutor]
     type: Literal["executor"] = "executor"
     field: Literal["dependentDropdownlist"] = "dependentDropdownlist"
 
