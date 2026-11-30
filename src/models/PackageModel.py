@@ -109,11 +109,41 @@ class ConfigGaussianKernel(Config):
     class Config:
         title = "Kernel Size"
 
-class ConfigBorderType(Config):
-    name: Literal["BorderType"] = "BorderType"
-    value: Literal["Default", "Reflect", "Replicate"] = "Default"
+class ConfigBorderTypeDefault(Config):
+    name: Literal["Default"] = "Default"
+    value: Literal["Default"] = "Default"
     type: Literal["string"] = "string"
     field: Literal["option"] = "option"
+
+    class Config:
+        title = "Default"
+
+
+class ConfigBorderTypeReflect(Config):
+    name: Literal["Reflect"] = "Reflect"
+    value: Literal["Reflect"] = "Reflect"
+    type: Literal["string"] = "string"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Reflect"
+
+
+class ConfigBorderTypeReplicate(Config):
+    name: Literal["Replicate"] = "Replicate"
+    value: Literal["Replicate"] = "Replicate"
+    type: Literal["string"] = "string"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Replicate"
+
+
+class ConfigBorderType(Config):
+    name: Literal["BorderType"] = "BorderType"
+    value: Union[ConfigBorderTypeDefault, ConfigBorderTypeReflect, ConfigBorderTypeReplicate]
+    type: Literal["object"] = "object"
+    field: Literal["dropdownlist"] = "dropdownlist"
 
     class Config:
         title = "Border Type"
@@ -128,11 +158,31 @@ class ConfigMedianKernel(Config):
     class Config:
         title = "Kernel Size"
 
-class ConfigKeepColor(Config):
-    name: Literal["KeepColor"] = "KeepColor"
-    value: bool = True
+class ConfigKeepColorTrue(Config):
+    name: Literal["True"] = "True"
+    value: Literal[True] = True
     type: Literal["bool"] = "bool"
     field: Literal["option"] = "option"
+
+    class Config:
+        title = "Enable"
+
+
+class ConfigKeepColorFalse(Config):
+    name: Literal["False"] = "False"
+    value: Literal[False] = False
+    type: Literal["bool"] = "bool"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Disable"
+
+
+class ConfigKeepColor(Config):
+    name: Literal["KeepColor"] = "KeepColor"
+    value: Union[ConfigKeepColorTrue, ConfigKeepColorFalse]
+    type: Literal["object"] = "object"
+    field: Literal["dropdownlist"] = "dropdownlist"
 
     class Config:
         title = "Keep Color"
@@ -186,11 +236,41 @@ class ConfigDiffThreshold(Config):
     class Config:
         title = "Threshold"
 
-class ConfigHighlightColor(Config):
-    name: Literal["HighlightColor"] = "HighlightColor"
-    value: Literal["Red", "Green", "Blue"] = "Red"
+class ConfigHighlightColorRed(Config):
+    name: Literal["Red"] = "Red"
+    value: Literal["Red"] = "Red"
     type: Literal["string"] = "string"
     field: Literal["option"] = "option"
+
+    class Config:
+        title = "Red"
+
+
+class ConfigHighlightColorGreen(Config):
+    name: Literal["Green"] = "Green"
+    value: Literal["Green"] = "Green"
+    type: Literal["string"] = "string"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Green"
+
+
+class ConfigHighlightColorBlue(Config):
+    name: Literal["Blue"] = "Blue"
+    value: Literal["Blue"] = "Blue"
+    type: Literal["string"] = "string"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Blue"
+
+
+class ConfigHighlightColor(Config):
+    name: Literal["HighlightColor"] = "HighlightColor"
+    value: Union[ConfigHighlightColorRed, ConfigHighlightColorGreen, ConfigHighlightColorBlue]
+    type: Literal["object"] = "object"
+    field: Literal["dropdownlist"] = "dropdownlist"
 
     class Config:
         title = "Highlight Color"
@@ -205,11 +285,31 @@ class ConfigDiffScale(Config): #Fark haritası soluk çıkarsa bu sayıyla çarp
     class Config:
         title = "Scale"
 
-class ConfigNormalize(Config):
-    name: Literal["Normalize"] = "Normalize"
-    value: bool = True
+class ConfigNormalizeTrue(Config):
+    name: Literal["True"] = "True"
+    value: Literal[True] = True
     type: Literal["bool"] = "bool"
     field: Literal["option"] = "option"
+
+    class Config:
+        title = "Enable"
+
+
+class ConfigNormalizeFalse(Config):
+    name: Literal["False"] = "False"
+    value: Literal[False] = False
+    type: Literal["bool"] = "bool"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Disable"
+
+
+class ConfigNormalize(Config):
+    name: Literal["Normalize"] = "Normalize"
+    value: Union[ConfigNormalizeTrue, ConfigNormalizeFalse]
+    type: Literal["object"] = "object"
+    field: Literal["dropdownlist"] = "dropdownlist"
 
     class Config:
         title = "Normalize Output"
@@ -263,11 +363,51 @@ class ConfigScaleFactor(Config):
     class Config:
         title = "Scale Factor"
 
-class ConfigInterpolation(Config):
-    name: Literal["Interpolation"] = "Interpolation"
-    value: Literal["Linear", "Nearest", "Cubic", "Area"] = "Linear"
+class ConfigInterpolationLinear(Config):
+    name: Literal["Linear"] = "Linear"
+    value: Literal["Linear"] = "Linear"
     type: Literal["string"] = "string"
     field: Literal["option"] = "option"
+
+    class Config:
+        title = "Linear"
+
+
+class ConfigInterpolationNearest(Config):
+    name: Literal["Nearest"] = "Nearest"
+    value: Literal["Nearest"] = "Nearest"
+    type: Literal["string"] = "string"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Nearest"
+
+
+class ConfigInterpolationCubic(Config):
+    name: Literal["Cubic"] = "Cubic"
+    value: Literal["Cubic"] = "Cubic"
+    type: Literal["string"] = "string"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Cubic"
+
+
+class ConfigInterpolationArea(Config):
+    name: Literal["Area"] = "Area"
+    value: Literal["Area"] = "Area"
+    type: Literal["string"] = "string"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Area"
+
+
+class ConfigInterpolation(Config):
+    name: Literal["Interpolation"] = "Interpolation"
+    value: Union[ConfigInterpolationLinear, ConfigInterpolationNearest, ConfigInterpolationCubic, ConfigInterpolationArea]
+    type: Literal["object"] = "object"
+    field: Literal["dropdownlist"] = "dropdownlist"
 
     class Config:
         title = "Interpolation"
@@ -282,11 +422,31 @@ class ConfigResizeWidth(Config):
     class Config:
         title = "Width (px)"
 
-class ConfigKeepAspectRatio(Config):
-    name: Literal["KeepAspectRatio"] = "KeepAspectRatio"
-    value: bool = True
+class ConfigKeepAspectRatioTrue(Config):
+    name: Literal["True"] = "True"
+    value: Literal[True] = True
     type: Literal["bool"] = "bool"
     field: Literal["option"] = "option"
+
+    class Config:
+        title = "Enable"
+
+
+class ConfigKeepAspectRatioFalse(Config):
+    name: Literal["False"] = "False"
+    value: Literal[False] = False
+    type: Literal["bool"] = "bool"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Disable"
+
+
+class ConfigKeepAspectRatio(Config):
+    name: Literal["KeepAspectRatio"] = "KeepAspectRatio"
+    value: Union[ConfigKeepAspectRatioTrue, ConfigKeepAspectRatioFalse]
+    type: Literal["object"] = "object"
+    field: Literal["dropdownlist"] = "dropdownlist"
 
     class Config:
         title = "Keep Aspect Ratio"
@@ -341,11 +501,31 @@ class ConfigCannyLowThreshold(Config):
         title = "Low Threshold"
 
 
-class ConfigL2Gradient(Config):
-    name: Literal["L2Gradient"] = "L2Gradient"
-    value: bool = False
+class ConfigL2GradientFalse(Config):
+    name: Literal["False"] = "False"
+    value: Literal[False] = False
     type: Literal["bool"] = "bool"
     field: Literal["option"] = "option"
+
+    class Config:
+        title = "Disable"
+
+
+class ConfigL2GradientTrue(Config):
+    name: Literal["True"] = "True"
+    value: Literal[True] = True
+    type: Literal["bool"] = "bool"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Enable"
+
+
+class ConfigL2Gradient(Config):
+    name: Literal["L2Gradient"] = "L2Gradient"
+    value: Union[ConfigL2GradientFalse, ConfigL2GradientTrue]
+    type: Literal["object"] = "object"
+    field: Literal["dropdownlist"] = "dropdownlist"
 
     class Config:
         title = "L2 Gradient"
@@ -362,11 +542,41 @@ class ConfigSobelKernel(Config):
         title = "Kernel Size"
 
 
-class ConfigSobelDirection(Config):
-    name: Literal["SobelDirection"] = "SobelDirection"
-    value: Literal["X", "Y", "Both"] = "Both"
+class ConfigSobelDirectionBoth(Config):
+    name: Literal["Both"] = "Both"
+    value: Literal["Both"] = "Both"
     type: Literal["string"] = "string"
     field: Literal["option"] = "option"
+
+    class Config:
+        title = "Both"
+
+
+class ConfigSobelDirectionX(Config):
+    name: Literal["X"] = "X"
+    value: Literal["X"] = "X"
+    type: Literal["string"] = "string"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "X"
+
+
+class ConfigSobelDirectionY(Config):
+    name: Literal["Y"] = "Y"
+    value: Literal["Y"] = "Y"
+    type: Literal["string"] = "string"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Y"
+
+
+class ConfigSobelDirection(Config):
+    name: Literal["SobelDirection"] = "SobelDirection"
+    value: Union[ConfigSobelDirectionBoth, ConfigSobelDirectionX, ConfigSobelDirectionY]
+    type: Literal["object"] = "object"
+    field: Literal["dropdownlist"] = "dropdownlist"
 
     class Config:
         title = "Direction"
