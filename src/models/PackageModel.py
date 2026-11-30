@@ -1,0 +1,474 @@
+"""
+pydantic: Python'da veri modeli kurmaya yarayan kütüphane. NovaVision arayüzü bu modellerden oluşuyor.
+typing: Bir değişkenin "tipini" söylemeye yarıyor (Literal["a"] = sadece "a" değerini alabilir, Union[A, B] = A ya da B olabilir).
+Son satır: SDK'daki hazır temel sınıflar. Bizim bütün sınıflarımız bunlardan türeyecek."""
+
+from pydantic import Field, validator
+from typing import List, Optional, Union, Literal
+from sdks.novavision.src.base.model import Package, Image, Inputs, Configs, Outputs,Response, Request, Output, Input, Config
+
+#INPUTS-----------------------
+
+class InputImage(Input):
+    name: Literal["inputImage"] = "inputImage"
+    value: Union[List[Image], Image]
+    type: str = "object"
+
+    @validator("type", pre=True, always=True) #validator: Gelen değere bakıp type alanını otomatik ayarlıyor. Tek görüntüyse "object", listeyse "list"
+    def set_type_based_on_value(cls, value, values):
+        value = values.get('value')
+        if isinstance(value, Image):
+            return "object"
+        elif isinstance(value, list):
+            return "list"
+
+    class Config:
+        title = "Image"
+
+
+class InputImageOne(Input):
+    name: Literal["inputImageOne"] = "inputImageOne"
+    value: Union[List[Image], Image]
+    type: str = "object"
+
+    @validator("type", pre=True, always=True)
+    def set_type_based_on_value(cls, value, values):
+        value = values.get('value')
+        if isinstance(value, Image):
+            return "object"
+        elif isinstance(value, list):
+            return "list"
+
+    class Config:
+        title = "First Image"
+
+
+class InputImageTwo(Input):
+    name: Literal["inputImageTwo"] = "inputImageTwo"
+    value: Union[List[Image], Image]
+    type: str = "object"
+
+    @validator("type", pre=True, always=True)
+    def set_type_based_on_value(cls, value, values):
+        value = values.get('value')
+        if isinstance(value, Image):
+            return "object"
+        elif isinstance(value, list):
+            return "list"
+
+    class Config:
+        title = "Second Image"
+
+
+#OUTPUTS-------------------------
+
+
+class OutputImage(Output):
+    name: Literal["outputImage"] = "outputImage"
+    value: Union[List[Image], Image]
+    type: str = "object"
+
+    @validator("type", pre=True, always=True)
+    def set_type_based_on_value(cls, value, values):
+        value = values.get('value')
+        if isinstance(value, Image):
+            return "object"
+        elif isinstance(value, list):
+            return "list"
+
+    class Config:
+        title = "Image"
+
+
+class OutputScore(Output):
+    name: Literal["outputScore"] = "outputScore"
+    value: float
+    type: Literal["number"] = "number"
+
+    class Config:
+        title = "Difference Score"
+
+#EXECUTOR 1: BLUR ----------------------
+#1. katman: alanlar
+
+class ConfigGaussianKernel(Config):
+    name: Literal["GaussianKernel"] = "GaussianKernel"
+    value: int = Field(default=5, ge=1, le=31)
+    type: Literal["number"] = "number"
+    field: Literal["textInput"] = "textInput"
+    placeHolder: Literal["odd integers between [1, 31]"] = "odd integers between [1, 31]"
+
+    class Config:
+        title = "Kernel Size"
+
+class ConfigBorderType(Config):
+    name: Literal["BorderType"] = "BorderType"
+    value: Literal["Default", "Reflect", "Replicate"] = "Default"
+    type: Literal["string"] = "string"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Border Type"
+
+class ConfigMedianKernel(Config):
+    name: Literal["MedianKernel"] = "MedianKernel"
+    value: int = Field(default=5, ge=1, le=31)
+    type: Literal["number"] = "number"
+    field: Literal["textInput"] = "textInput"
+    placeHolder: Literal["odd integers between [1, 31]"] = "odd integers between [1, 31]"
+
+    class Config:
+        title = "Kernel Size"
+
+class ConfigKeepColor(Config):
+    name: Literal["KeepColor"] = "KeepColor"
+    value: bool = True
+    type: Literal["bool"] = "bool"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Keep Color"
+
+#2. katman: seçenekler
+
+class BlurMethodGaussian(Config):
+    configGaussianKernel: ConfigGaussianKernel
+    configBorderType: ConfigBorderType
+    name: Literal["Gaussian"] = "Gaussian"
+    value: Literal["Gaussian"] = "Gaussian"
+    type: Literal["string"] = "string"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Gaussian Blur"
+
+
+class BlurMethodMedian(Config):
+    configMedianKernel: ConfigMedianKernel
+    configKeepColor: ConfigKeepColor
+    name: Literal["Median"] = "Median"
+    value: Literal["Median"] = "Median"
+    type: Literal["string"] = "string"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Median Blur"
+
+#3. katman: dropdown
+
+class ConfigBlurMethod(Config):
+    name: Literal["BlurMethod"] = "BlurMethod"
+    value: Union[BlurMethodGaussian, BlurMethodMedian]
+    type: Literal["object"] = "object"
+    field: Literal["dependentDropdownlist"] = "dependentDropdownlist"
+
+    class Config:
+        title = "Blur Method"
+
+#EXECUTOR 2: IMAGE COMPARISON ----------------------
+#1. katman: alanlar
+
+class ConfigDiffThreshold(Config):
+    name: Literal["DiffThreshold"] = "DiffThreshold"
+    value: int = Field(default=30, ge=0, le=255)
+    type: Literal["number"] = "number"
+    field: Literal["textInput"] = "textInput"
+    placeHolder: Literal["integers between [0, 255]"] = "integers between [0, 255]"
+
+    class Config:
+        title = "Threshold"
+
+class ConfigHighlightColor(Config):
+    name: Literal["HighlightColor"] = "HighlightColor"
+    value: Literal["Red", "Green", "Blue"] = "Red"
+    type: Literal["string"] = "string"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Highlight Color"
+
+class ConfigDiffScale(Config): #Fark haritası soluk çıkarsa bu sayıyla çarpılıp daha görünür hâle getirilir.
+    name: Literal["DiffScale"] = "DiffScale"
+    value: float = Field(default=1.0, ge=0.1, le=10.0)
+    type: Literal["number"] = "number"
+    field: Literal["textInput"] = "textInput"
+    placeHolder: Literal["decimals between [0.1, 10.0]"] = "decimals between [0.1, 10.0]"
+
+    class Config:
+        title = "Scale"
+
+class ConfigNormalize(Config):
+    name: Literal["Normalize"] = "Normalize"
+    value: bool = True
+    type: Literal["bool"] = "bool"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Normalize Output"
+
+#2. katman: seçenekler
+
+class DiffMethodAbsolute(Config):
+    configDiffThreshold: ConfigDiffThreshold
+    configHighlightColor: ConfigHighlightColor
+    name: Literal["Absolute"] = "Absolute"
+    value: Literal["Absolute"] = "Absolute"
+    type: Literal["string"] = "string"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Absolute Difference"
+
+
+class DiffMethodSquared(Config):
+    configDiffScale: ConfigDiffScale
+    configNormalize: ConfigNormalize
+    name: Literal["Squared"] = "Squared"
+    value: Literal["Squared"] = "Squared"
+    type: Literal["string"] = "string"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Squared Difference"
+
+#3. katman: dropdown
+
+class ConfigDiffMethod(Config):
+    name: Literal["DiffMethod"] = "DiffMethod"
+    value: Union[DiffMethodAbsolute, DiffMethodSquared]
+    type: Literal["object"] = "object"
+    field: Literal["dependentDropdownlist"] = "dependentDropdownlist"
+
+    class Config:
+        title = "Difference Method"
+
+#EXECUTOR 3: RESIZE ----------------------
+#1. katman: alanlar
+
+class ConfigScaleFactor(Config):
+    name: Literal["ScaleFactor"] = "ScaleFactor"
+    value: float = Field(default=0.5, ge=0.1, le=5.0)
+    type: Literal["number"] = "number"
+    field: Literal["textInput"] = "textInput"
+    placeHolder: Literal["decimals between [0.1, 5.0]"] = "decimals between [0.1, 5.0]"
+
+    class Config:
+        title = "Scale Factor"
+
+class ConfigInterpolation(Config):
+    name: Literal["Interpolation"] = "Interpolation"
+    value: Literal["Linear", "Nearest", "Cubic", "Area"] = "Linear"
+    type: Literal["string"] = "string"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Interpolation"
+
+class ConfigResizeWidth(Config):
+    name: Literal["ResizeWidth"] = "ResizeWidth"
+    value: int = Field(default=640, ge=1, le=4096)
+    type: Literal["number"] = "number"
+    field: Literal["textInput"] = "textInput"
+    placeHolder: Literal["integers between [1, 4096]"] = "integers between [1, 4096]"
+
+    class Config:
+        title = "Width (px)"
+
+class ConfigKeepAspectRatio(Config):
+    name: Literal["KeepAspectRatio"] = "KeepAspectRatio"
+    value: bool = True
+    type: Literal["bool"] = "bool"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Keep Aspect Ratio"
+
+#2. katman: seçenekler
+
+class ResizeMethodScale(Config):
+    configScaleFactor: ConfigScaleFactor
+    configInterpolation: ConfigInterpolation
+    name: Literal["Scale"] = "Scale"
+    value: Literal["Scale"] = "Scale"
+    type: Literal["string"] = "string"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Scale by Factor"
+
+
+class ResizeMethodFixed(Config):
+    configResizeWidth: ConfigResizeWidth
+    configKeepAspectRatio: ConfigKeepAspectRatio
+    name: Literal["Fixed"] = "Fixed"
+    value: Literal["Fixed"] = "Fixed"
+    type: Literal["string"] = "string"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Fixed Width"
+
+#3. katman: dropdown
+
+class ConfigResizeMethod(Config):
+    name: Literal["ResizeMethod"] = "ResizeMethod"
+    value: Union[ResizeMethodScale, ResizeMethodFixed]
+    type: Literal["object"] = "object"
+    field: Literal["dependentDropdownlist"] = "dependentDropdownlist"
+
+    class Config:
+        title = "Resize Method"
+
+#EXECUTOR PAKETLEME ----------------------
+#Executor 1: Blur
+
+class BlurInputs(Inputs):
+    inputImage: InputImage
+
+
+class BlurConfigs(Configs):
+    configBlurMethod: ConfigBlurMethod
+
+
+class BlurOutputs(Outputs):
+    outputImage: OutputImage
+
+
+class BlurRequest(Request):
+    inputs: Optional[BlurInputs]
+    configs: BlurConfigs
+
+    class Config:
+        json_schema_extra = {
+            "target": "configs"
+        }
+
+
+class BlurResponse(Response):
+    outputs: BlurOutputs
+
+
+class BlurExecutor(Config):
+    name: Literal["Blur"] = "Blur"
+    value: Union[BlurRequest, BlurResponse]
+    type: Literal["object"] = "object"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Blur"
+        json_schema_extra = {
+            "target": {
+                "value": 0
+            }
+        }
+
+#Executor 2: ImageComparison
+
+class ImageComparisonInputs(Inputs):
+    inputImageOne: InputImageOne
+    inputImageTwo: InputImageTwo
+
+
+class ImageComparisonConfigs(Configs):
+    configDiffMethod: ConfigDiffMethod
+
+
+class ImageComparisonOutputs(Outputs):
+    outputImage: OutputImage
+    outputScore: OutputScore
+
+
+class ImageComparisonRequest(Request):
+    inputs: Optional[ImageComparisonInputs]
+    configs: ImageComparisonConfigs
+
+    class Config:
+        json_schema_extra = {
+            "target": "configs"
+        }
+
+
+class ImageComparisonResponse(Response):
+    outputs: ImageComparisonOutputs
+
+
+class ImageComparisonExecutor(Config):
+    name: Literal["ImageComparison"] = "ImageComparison"
+    value: Union[ImageComparisonRequest, ImageComparisonResponse]
+    type: Literal["object"] = "object"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Image Comparison"
+        json_schema_extra = {
+            "target": {
+                "value": 0
+            }
+        }
+
+
+#Executor 3: Resize
+
+class ResizeInputs(Inputs):
+    inputImage: InputImage
+
+
+class ResizeConfigs(Configs):
+    configResizeMethod: ConfigResizeMethod
+
+
+class ResizeOutputs(Outputs):
+    outputImage: OutputImage
+
+
+class ResizeRequest(Request):
+    inputs: Optional[ResizeInputs]
+    configs: ResizeConfigs
+
+    class Config:
+        json_schema_extra = {
+            "target": "configs"
+        }
+
+
+class ResizeResponse(Response):
+    outputs: ResizeOutputs
+
+
+class ResizeExecutor(Config):
+    name: Literal["Resize"] = "Resize"
+    value: Union[ResizeRequest, ResizeResponse]
+    type: Literal["object"] = "object"
+    field: Literal["option"] = "option"
+
+    class Config:
+        title = "Resize"
+        json_schema_extra = {
+            "target": {
+                "value": 0
+            }
+        }
+        
+#PAKET SEVİYESİ ----------------------
+
+class ConfigExecutor(Config):
+    name: Literal["ConfigExecutor"] = "ConfigExecutor"
+    value: Union[BlurExecutor, ImageComparisonExecutor, ResizeExecutor]
+    type: Literal["executor"] = "executor"
+    field: Literal["dependentDropdownlist"] = "dependentDropdownlist"
+
+    class Config:
+        title = "Task"
+        json_schema_extra = {
+            "target": "value"
+        }
+
+
+class PackageConfigs(Configs):
+    executor: ConfigExecutor
+
+
+class PackageModel(Package):
+    configs: PackageConfigs
+    type: Literal["component"] = "component"
+    name: Literal["ImageToolkit"] = "ImageToolkit"
